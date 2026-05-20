@@ -23,6 +23,7 @@ class MCPClient:
         self._process: subprocess.Popen | None = None
         self._request_id = 0
         self._connected = False
+        self._active_transport: MCPTransport = config.mcp_transport
 
     @property
     def connected(self) -> bool:
@@ -48,6 +49,7 @@ class MCPClient:
                 text=True,
             )
             self._connected = True
+            self._active_transport = MCPTransport.STDIO
             logger.info("Connected to Windows-MCP via stdio")
             return True
         except (FileNotFoundError, OSError) as e:
@@ -61,6 +63,7 @@ class MCPClient:
                 resp = await client.get(f"{self.config.mcp_server_url}/health")
                 if resp.status_code == 200:
                     self._connected = True
+                    self._active_transport = MCPTransport.HTTP
                     logger.info("Connected to Windows-MCP via HTTP")
                     return True
         except (httpx.ConnectError, httpx.TimeoutException):
@@ -75,7 +78,7 @@ class MCPClient:
 
         arguments = arguments or {}
 
-        if self.config.mcp_transport == MCPTransport.STDIO:
+        if self._active_transport == MCPTransport.STDIO:
             return await self._call_stdio(tool_name, arguments)
         else:
             return await self._call_http(tool_name, arguments)
@@ -136,7 +139,7 @@ class MCPClient:
 
     async def list_tools(self) -> list[dict[str, Any]]:
         """List available tools on the MCP server."""
-        if self.config.mcp_transport == MCPTransport.STDIO:
+        if self._active_transport == MCPTransport.STDIO:
             return await self._list_tools_stdio()
         return await self._list_tools_http()
 
