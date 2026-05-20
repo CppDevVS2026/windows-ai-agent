@@ -1,0 +1,71 @@
+[project]
+name = "windows-ai-agent"
+version = "1.0.0"
+description = "An autonomous, human-like AI agent that controls Windows via Windows-MCP. Just sit back and command."
+authors = [
+    { name = "CppDevVS2026" }
+]
+readme = "README.md"
+license = { text = "MIT" }
+keywords = ["ai", "agent", "windows", "autonomous", "mcp", "automation"]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Desktop Environment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "httpx>=0.27.0",
+    "rich>=13.7.0",
+    "prompt-toolkit>=3.0.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "mcp>=1.0.0",
+    "openai>=1.12.0",
+    "huggingface-hub>=0.20.0",
+    "aiofiles>=23.2.0",
+    "tenacity>=8.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.9.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+voice = [
+    "sounddevice>=0.4.6",
+    "vosk>=0.3.45",
+]
+
+[project.urls]
+Homepage = "https://github.com/CppDevVS2026/windows-ai-agent"
+Repository = "https://github.com/CppDevVS2026/windows-ai-agent"
+Issues = "https://github.com/CppDevVS2026/windows-ai-agent/issues"
+
+[project.scripts]
+ai-agent = "agent.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
