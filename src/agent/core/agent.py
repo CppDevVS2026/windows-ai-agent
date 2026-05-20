@@ -71,9 +71,11 @@ class AutonomousAgent:
             self.on_status(
                 "Warning: Could not connect to MCP server. Running in planning-only mode."
             )
-            return False
 
         await self.memory.load()
+        if not connected:
+            return False
+
         self.on_status(f"Ready! Using {self.llm.name}")
         return True
 
@@ -175,11 +177,9 @@ class AutonomousAgent:
         self._running = False
 
         # Save to memory
-        await self.memory.save_interaction(task, actions_taken, current_step >= total_steps - 1)
+        await self.memory.save_interaction(task, actions_taken, current_step >= total_steps)
 
-        success = current_step >= total_steps - 1 or any(
-            a["action"] == "DONE" for a in actions_taken
-        )
+        success = current_step >= total_steps or any(a["action"] == "DONE" for a in actions_taken)
 
         summary = self._generate_summary(task, actions_taken, success)
 
