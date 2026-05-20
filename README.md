@@ -1,2 +1,0 @@
-# windows-ai-agent
-idk
