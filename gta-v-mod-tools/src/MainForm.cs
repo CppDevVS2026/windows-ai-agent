@@ -49,6 +49,7 @@ namespace GtaVModTools
         // ── State ──────────────────────────────────────────────────────
         private Timer highlightTimer;
         private bool highlightPending;
+        private bool initDone;
 
         public MainForm()
         {
@@ -74,6 +75,19 @@ namespace GtaVModTools
             statusBar.Items.Add(statusLabel);
             this.Controls.Add(statusBar);
 
+            // ── Highlight timer ────────────────────────────────────────
+            highlightTimer = new Timer();
+            highlightTimer.Interval = 600;
+            highlightTimer.Tick += delegate
+            {
+                highlightTimer.Stop();
+                if (highlightPending)
+                {
+                    highlightPending = false;
+                    SyntaxHighlighter.Highlight(codeEditor);
+                }
+            };
+
             // ── Tab control ────────────────────────────────────────────
             tabControl = new TabControl();
             tabControl.Dock = DockStyle.Fill;
@@ -92,19 +106,6 @@ namespace GtaVModTools
             tabControl.TabPages.Add(refTab);
 
             this.Controls.Add(tabControl);
-
-            // ── Highlight timer ────────────────────────────────────────
-            highlightTimer = new Timer();
-            highlightTimer.Interval = 600;
-            highlightTimer.Tick += delegate
-            {
-                highlightTimer.Stop();
-                if (highlightPending)
-                {
-                    highlightPending = false;
-                    SyntaxHighlighter.Highlight(codeEditor);
-                }
-            };
         }
 
         // ════════════════════════════════════════════════════════════════
@@ -607,8 +608,9 @@ namespace GtaVModTools
             codeEditor = MakeCodeBox();
             codeEditor.ReadOnly = false;
             codeEditor.Text = GtaVTemplates.BasicScript;
-            codeEditor.TextChanged += CodeEditor_TextChanged;
             SyntaxHighlighter.Highlight(codeEditor);
+            codeEditor.TextChanged += CodeEditor_TextChanged;
+            initDone = true;
             compSplitter.Panel1.Controls.Add(codeEditor);
 
             compileOutput = MakeCodeBox();
@@ -622,9 +624,14 @@ namespace GtaVModTools
 
         private void CodeEditor_TextChanged(object sender, EventArgs e)
         {
-            highlightPending = true;
-            highlightTimer.Stop();
-            highlightTimer.Start();
+            try
+            {
+                if (!initDone || highlightTimer == null) return;
+                highlightPending = true;
+                highlightTimer.Stop();
+                highlightTimer.Start();
+            }
+            catch (Exception) { }
         }
 
         private void BtnNewFromTemplate_Click(object sender, EventArgs e)
